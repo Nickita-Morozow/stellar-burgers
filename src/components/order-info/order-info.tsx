@@ -1,25 +1,35 @@
 import { Preloader, OrderInfoUI } from '@ui';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
+import { useParams } from 'react-router-dom';
+
+import { getOrderDetails } from '../../services/orderDetailsSlice';
+import { useDispatch, useSelector } from '../../services/store';
 
 import type { TIngredient } from '@utils-types';
 
 export const OrderInfo = (): React.JSX.Element => {
-  /** TODO: взять переменные orderData и ingredients из стора */
-  const orderData = {
-    createdAt: '',
-    ingredients: [],
-    _id: '',
-    status: '',
-    name: '',
-    updatedAt: 'string',
-    number: 0,
-  };
+  const dispatch = useDispatch();
+  const { number } = useParams<{ number: string }>();
+  const orderNumber = Number(number);
 
-  const ingredients: TIngredient[] = [];
+  const { orderData, isLoading, error } = useSelector((state) => state.orderDetails);
 
-  /* Готовим данные для отображения */
+  const ingredients = useSelector((state) => state.ingredients.ingredients);
+
+  const ingredientsError = useSelector((state) => state.ingredients.error);
+
+  const isValidNumber = Number.isSafeInteger(orderNumber) && orderNumber > 0;
+
+  useEffect(() => {
+    if (isValidNumber) {
+      void dispatch(getOrderDetails(orderNumber));
+    }
+  }, [dispatch, orderNumber, isValidNumber]);
+
   const orderInfo = useMemo(() => {
-    if (!orderData || !ingredients.length) return null;
+    if (!orderData || orderData.number !== orderNumber || !ingredients.length) {
+      return null;
+    }
 
     const date = new Date(orderData.createdAt);
 
@@ -29,6 +39,7 @@ export const OrderInfo = (): React.JSX.Element => {
       (acc: TIngredientsWithCount, item) => {
         if (!acc[item]) {
           const ingredient = ingredients.find((ing) => ing._id === item);
+
           if (ingredient) {
             acc[item] = {
               ...ingredient,
@@ -55,9 +66,27 @@ export const OrderInfo = (): React.JSX.Element => {
       date,
       total,
     };
-  }, [orderData, ingredients]);
+  }, [orderData, ingredients, orderNumber]);
 
-  if (!orderInfo) {
+  if (!isValidNumber) {
+    return (
+      <p className="text text_type_main-default text_color_error">
+        Некорректный номер заказа
+      </p>
+    );
+  }
+
+  if (error || ingredientsError) {
+    return (
+      <p className="text text_type_main-default text_color_error">
+        {error?.message ??
+          ingredientsError?.message ??
+          'Не удалось загрузить информацию о заказе'}
+      </p>
+    );
+  }
+
+  if (isLoading || !orderInfo) {
     return <Preloader />;
   }
 

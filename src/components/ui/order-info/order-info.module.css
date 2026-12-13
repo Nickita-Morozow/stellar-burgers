@@ -70,3 +70,8 @@
 .total {
   margin-left: auto;
 }
+
+.number {
+  margin: 0;
+  text-align: center;
+}
