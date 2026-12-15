@@ -1,24 +1,53 @@
 import { BurgerConstructorUI } from '@ui';
 import { useMemo } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 
-import type { TConstructorIngredient, TConstructorState, TOrder } from '@utils-types';
+import { clearConstructor } from '../../services/constructorSlice';
+import { clearOrder, createOrder } from '../../services/orderSlice';
+import { useDispatch, useSelector } from '../../services/store';
 
-export const BurgerConstructor = (): React.JSX.Element | null => {
-  /** TODO: Взять переменные constructorItems, orderRequest и orderModalData из стора */
-  const constructorItems: TConstructorState = {
-    bun: null,
-    ingredients: [],
-  };
-  const orderRequest = false;
-  const orderModalData: TOrder | null = null;
+import type { TConstructorIngredient } from '@utils-types';
+
+export const BurgerConstructor = (): React.JSX.Element => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const constructorItems = useSelector((state) => state.burgerConstructor);
+
+  const { user, isAuthChecked } = useSelector((state) => state.user);
+
+  const { orderRequest, orderModalData, error } = useSelector((state) => state.order);
 
   const onOrderClick = (): void => {
-    if (!constructorItems.bun || orderRequest) return;
-    // TODO: Оформить заказ
+    if (!constructorItems.bun || orderRequest || !isAuthChecked) {
+      return;
+    }
+
+    if (!user) {
+      void navigate('/login', {
+        state: { from: location },
+      });
+      return;
+    }
+
+    const ingredientIds = [
+      constructorItems.bun._id,
+      ...constructorItems.ingredients.map((ingredient) => ingredient._id),
+      constructorItems.bun._id,
+    ];
+
+    void dispatch(createOrder(ingredientIds)).then((result) => {
+      if (createOrder.fulfilled.match(result)) {
+        dispatch(clearConstructor());
+      }
+    });
   };
 
   const closeOrderModal = (): void => {
-    // TODO: Закрыть модальное окно и сбросить заказ
+    if (orderRequest) return;
+
+    dispatch(clearOrder());
   };
 
   const price = useMemo(
@@ -39,6 +68,7 @@ export const BurgerConstructor = (): React.JSX.Element | null => {
       orderModalData={orderModalData}
       onOrderClick={onOrderClick}
       closeOrderModal={closeOrderModal}
+      errorText={error ? (error.message ?? 'Не удалось оформить заказ') : undefined}
     />
   );
 };
