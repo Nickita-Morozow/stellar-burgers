@@ -16,8 +16,6 @@ export const OrderInfo = (): React.JSX.Element => {
 
   const ingredients = useSelector((state) => state.ingredients.ingredients);
 
-  const ingredientsError = useSelector((state) => state.ingredients.error);
-
   const isValidNumber = Number.isSafeInteger(orderNumber) && orderNumber > 0;
 
   useEffect(() => {
@@ -27,7 +25,7 @@ export const OrderInfo = (): React.JSX.Element => {
   }, [dispatch, orderNumber, isValidNumber]);
 
   const orderInfo = useMemo(() => {
-    if (!orderData || orderData.number !== orderNumber || !ingredients.length) {
+    if (!orderData || orderData.number !== orderNumber) {
       return null;
     }
 
@@ -76,12 +74,10 @@ export const OrderInfo = (): React.JSX.Element => {
     );
   }
 
-  if (error || ingredientsError) {
+  if (error) {
     return (
       <p className="text text_type_main-default text_color_error">
-        {error?.message ??
-          ingredientsError?.message ??
-          'Не удалось загрузить информацию о заказе'}
+        {error.message ?? 'Не удалось загрузить информацию о заказе'}
       </p>
     );
   }

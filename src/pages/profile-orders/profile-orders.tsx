@@ -12,14 +12,6 @@ export const ProfileOrders = (): React.JSX.Element => {
 
   useEffect(() => {
     void dispatch(getProfileOrders());
-
-    const intervalId = window.setInterval(() => {
-      void dispatch(getProfileOrders());
-    }, 30000);
-
-    return (): void => {
-      window.clearInterval(intervalId);
-    };
   }, [dispatch]);
 
   if (isLoading && !orders.length) {

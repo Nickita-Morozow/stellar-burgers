@@ -10,15 +10,17 @@ import {
   Register,
   ResetPassword,
 } from '@pages';
+import { Preloader } from '@ui';
 import { clsx } from 'clsx';
 import { useEffect } from 'react';
 import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 
 import { getIngredients } from '../../services/ingredientsSlice';
-import { useDispatch } from '../../services/store';
+import { useDispatch, useSelector } from '../../services/store';
 import { checkUserAuth } from '../../services/userSlice';
 import { ProtectedRoute } from '../protected-route/protected-route';
 
+import type { AppContentProps } from './type';
 import type { Location } from 'react-router-dom';
 
 import '../../index.css';
@@ -31,6 +33,7 @@ type TLocationState = {
 
 const App = (): React.JSX.Element => {
   const dispatch = useDispatch();
+  const { ingredients, isLoading, error } = useSelector((state) => state.ingredients);
 
   useEffect(() => {
     void dispatch(getIngredients());
@@ -40,12 +43,41 @@ const App = (): React.JSX.Element => {
   return (
     <div className={styles.app}>
       <AppHeader />
-      <RouteComponent />
+      <AppContent ingredients={ingredients} isLoading={isLoading} error={error} />
     </div>
   );
 };
 
 export default App;
+
+const AppContent = ({
+  ingredients,
+  isLoading,
+  error,
+}: AppContentProps): React.JSX.Element => {
+  if (isLoading) {
+    return <Preloader />;
+  }
+
+  if (error) {
+    return (
+      <p className={clsx(styles.message, 'text', 'text_type_main-medium')}>
+        Не удалось загрузить ингредиенты
+        {error.message ? `: ${error.message}` : '.'}
+      </p>
+    );
+  }
+
+  if (!ingredients.length) {
+    return (
+      <p className={clsx(styles.message, 'text', 'text_type_main-medium')}>
+        Нет ингредиентов
+      </p>
+    );
+  }
+
+  return <RouteComponent />;
+};
 
 const RouteComponent = (): React.JSX.Element => {
   const location = useLocation();

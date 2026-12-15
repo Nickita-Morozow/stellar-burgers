@@ -1,16 +1,7 @@
 import { getFeedsApi } from '@api';
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 
-import type { SerializedError } from '@reduxjs/toolkit';
-import type { TOrder } from '@utils-types';
-
-type TFeedState = {
-  orders: TOrder[];
-  total: number;
-  totalToday: number;
-  isLoading: boolean;
-  error: SerializedError | null;
-};
+import type { TFeedState } from '@utils-types';
 
 const initialState: TFeedState = {
   orders: [],

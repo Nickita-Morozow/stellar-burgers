@@ -1,4 +1,5 @@
 import {
+  ApiError,
   getUserApi,
   loginUserApi,
   registerUserApi,
@@ -80,7 +81,10 @@ export const checkUserAuth = createAsyncThunk(
 
       return response.user;
     } catch (error) {
-      clearTokens();
+      if (error instanceof ApiError && error.status === 401) {
+        clearTokens();
+      }
+
       throw error;
     }
   },
