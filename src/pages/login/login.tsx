@@ -1,11 +1,15 @@
 import { LoginUI } from '@ui-pages';
-import { type SyntheticEvent, useState } from 'react';
+import { type SyntheticEvent, useEffect, useState } from 'react';
 
 import { useDispatch, useSelector } from '../../services/store';
-import { loginUser } from '../../services/userSlice';
+import { clearUserError, loginUser } from '../../services/userSlice';
 
 export const Login = (): React.JSX.Element => {
   const dispatch = useDispatch();
+
+  useEffect(() => {
+    dispatch(clearUserError());
+  }, [dispatch]);
   const { isLoading, error } = useSelector((state) => state.user);
 
   const [email, setEmail] = useState('');

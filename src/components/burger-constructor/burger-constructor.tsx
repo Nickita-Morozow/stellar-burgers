@@ -61,21 +61,14 @@ export const BurgerConstructor = (): React.JSX.Element => {
   );
 
   return (
-    <>
-      <BurgerConstructorUI
-        price={price}
-        orderRequest={orderRequest}
-        constructorItems={constructorItems}
-        orderModalData={orderModalData}
-        onOrderClick={onOrderClick}
-        closeOrderModal={closeOrderModal}
-      />
-
-      {error && (
-        <p className="text text_type_main-default text_color_error">
-          {error.message ?? 'Не удалось оформить заказ'}
-        </p>
-      )}
-    </>
+    <BurgerConstructorUI
+      price={price}
+      orderRequest={orderRequest}
+      constructorItems={constructorItems}
+      orderModalData={orderModalData}
+      onOrderClick={onOrderClick}
+      closeOrderModal={closeOrderModal}
+      errorText={error ? (error.message ?? 'Не удалось оформить заказ') : undefined}
+    />
   );
 };

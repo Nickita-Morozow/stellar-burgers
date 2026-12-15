@@ -10,6 +10,7 @@ import styles from './feed.module.css';
 export const FeedUI = memo(function FeedUI({
   orders,
   handleGetFeeds,
+  errorText,
 }: FeedUIProps): React.JSX.Element {
   return (
     <main className={styles.containerMain}>
@@ -17,6 +18,14 @@ export const FeedUI = memo(function FeedUI({
         <h1 className="text text_type_main-large">Лента заказов</h1>
         <RefreshButton text="Обновить" onClick={handleGetFeeds} extraClass={'ml-30'} />
       </div>
+      {errorText && (
+        <p
+          role="alert"
+          className="text text_type_main-default text_color_error mt-4 mb-4"
+        >
+          {errorText}
+        </p>
+      )}
       <div className={styles.main}>
         <div className={styles.columnOrders}>
           <OrdersList orders={orders} />

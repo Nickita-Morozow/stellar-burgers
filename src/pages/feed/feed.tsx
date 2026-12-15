@@ -25,14 +25,10 @@ export const Feed = (): React.JSX.Element => {
   }
 
   return (
-    <>
-      {error && (
-        <p className="text text_type_main-default text_color_error">
-          {error.message ?? 'Не удалось загрузить заказы'}
-        </p>
-      )}
-
-      <FeedUI orders={orders} handleGetFeeds={handleGetFeeds} />
-    </>
+    <FeedUI
+      orders={orders}
+      handleGetFeeds={handleGetFeeds}
+      errorText={error ? (error.message ?? 'Не удалось загрузить заказы') : undefined}
+    />
   );
 };

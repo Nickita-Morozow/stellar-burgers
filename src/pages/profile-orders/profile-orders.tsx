@@ -19,14 +19,11 @@ export const ProfileOrders = (): React.JSX.Element => {
   }
 
   return (
-    <>
-      {error && (
-        <p className="text text_type_main-default text_color_error">
-          {error.message ?? 'Не удалось загрузить историю заказов'}
-        </p>
-      )}
-
-      <ProfileOrdersUI orders={orders} />
-    </>
+    <ProfileOrdersUI
+      orders={orders}
+      errorText={
+        error ? (error.message ?? 'Не удалось загрузить историю заказов') : undefined
+      }
+    />
   );
 };

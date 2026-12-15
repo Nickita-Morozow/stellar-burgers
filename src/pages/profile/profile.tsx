@@ -2,10 +2,14 @@ import { ProfileUI } from '@ui-pages';
 import { type SyntheticEvent, useEffect, useState } from 'react';
 
 import { useDispatch, useSelector } from '../../services/store';
-import { updateUser } from '../../services/userSlice';
+import { clearUserError, updateUser } from '../../services/userSlice';
 
 export const Profile = (): React.JSX.Element => {
   const dispatch = useDispatch();
+
+  useEffect(() => {
+    dispatch(clearUserError());
+  }, [dispatch]);
   const { user, isLoading, error } = useSelector((state) => state.user);
 
   const [formValue, setFormValue] = useState({

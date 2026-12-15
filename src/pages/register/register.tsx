@@ -1,11 +1,15 @@
 import { RegisterUI } from '@ui-pages';
-import { type SyntheticEvent, useState } from 'react';
+import { type SyntheticEvent, useEffect, useState } from 'react';
 
 import { useDispatch, useSelector } from '../../services/store';
-import { registerUser } from '../../services/userSlice';
+import { clearUserError, registerUser } from '../../services/userSlice';
 
 export const Register = (): React.JSX.Element => {
   const dispatch = useDispatch();
+
+  useEffect(() => {
+    dispatch(clearUserError());
+  }, [dispatch]);
   const { isLoading, error } = useSelector((state) => state.user);
 
   const [userName, setUserName] = useState('');

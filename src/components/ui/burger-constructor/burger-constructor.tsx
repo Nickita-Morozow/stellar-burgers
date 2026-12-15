@@ -19,6 +19,7 @@ export const BurgerConstructorUI = ({
   orderModalData,
   onOrderClick,
   closeOrderModal,
+  errorText,
 }: BurgerConstructorUIProps): React.JSX.Element => (
   <section className={styles.burger_constructor}>
     {constructorItems.bun ? (
@@ -107,6 +108,12 @@ export const BurgerConstructorUI = ({
         Оформить заказ
       </Button>
     </div>
+
+    {errorText && (
+      <p role="alert" className="text text_type_main-default text_color_error mt-4 mb-4">
+        {errorText}
+      </p>
+    )}
 
     {orderRequest && (
       <Modal onClose={closeOrderModal} title={'Оформляем заказ...'}>
